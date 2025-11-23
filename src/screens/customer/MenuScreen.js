@@ -630,7 +630,8 @@ const MenuScreen = () => {
           }
           
           // For active page, always ensure it's visible
-          // Use animated style for smooth transitions, but ensure minimum opacity
+          // Use animated style for smooth transitions, but ensure it's always visible
+          // If it's the active page, use animated style; otherwise hide completely
           const pageStyle = isActivePage 
             ? [{ flex: 1 }, animatedContentStyle] 
             : [{ flex: 1 }, { opacity: 0 }];
@@ -640,6 +641,8 @@ const MenuScreen = () => {
               <Animated.View 
                 style={pageStyle}
                 pointerEvents={isActivePage ? 'auto' : 'none'}
+                // Force re-render when isActivePage changes to ensure content shows
+                key={`page-${page.id || 'all'}-${isActivePage ? 'active' : 'inactive'}`}
               >
                 {items.length === 0 ? (
                   <View style={[styles.empty, { padding: spacing.xxl }]}>
@@ -672,7 +675,7 @@ const MenuScreen = () => {
                   </View>
                 ) : (
                   <FlatList
-                    key={numColumns}
+                    key={`${page.id || 'all'}-${numColumns}-${items.length}`}
                     data={items}
                     keyExtractor={(item, index) => item?.id ? String(item.id) : `${(item?.name || 'item')}-${index}`}
                     renderItem={({ item }) => <MenuItemCard item={item} />}
@@ -680,12 +683,14 @@ const MenuScreen = () => {
                     contentContainerStyle={[styles.listContent, { padding: spacing.md, paddingBottom: spacing.xl }]}
                     columnWrapperStyle={styles.row}
                     showsVerticalScrollIndicator={false}
-                    removeClippedSubviews={true}
+                    removeClippedSubviews={false}
                     maxToRenderPerBatch={10}
                     updateCellsBatchingPeriod={50}
                     initialNumToRender={10}
                     windowSize={10}
                     nestedScrollEnabled={true}
+                    // Force render when active
+                    extraData={isActivePage ? selectedCategory : null}
                   />
                 )}
               </Animated.View>
