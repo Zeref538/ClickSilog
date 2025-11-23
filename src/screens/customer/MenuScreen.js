@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, useContext } from 'react';
 import { View, FlatList, StyleSheet, Text, ActivityIndicator, ScrollView, useWindowDimensions, TouchableOpacity, BackHandler, TextInput, Platform } from 'react-native';
 import { useNavigation, CommonActions } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import { useRealTimeCollection } from '../../hooks/useRealTime';
 import { useCart } from '../../contexts/CartContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -53,6 +54,10 @@ const MenuScreen = () => {
   const isLandscape = width > height;
   const numColumns = isLandscape ? 4 : 2;
   const cartCount = items.reduce((n, i) => n + (i.qty || 0), 0);
+  
+  // Animation for smooth category transitions
+  const fadeOpacity = useSharedValue(1);
+  const previousCategoryRef = useRef(selectedCategory);
 
   // Navigate back to OrderMode (selection screen) without logging out
   const goToOrderMode = () => {
@@ -160,11 +165,39 @@ const MenuScreen = () => {
   useEffect(() => {
     if (categoryScrollRef.current && !isSwipingRef.current) {
       const targetIndex = pageIndex;
-      categoryScrollRef.current.scrollTo({ x: width * targetIndex, animated: true });
+      
+      // Only animate fade if category actually changed
+      if (previousCategoryRef.current !== selectedCategory) {
+        // Fade out quickly
+        fadeOpacity.value = withTiming(0, {
+          duration: 100,
+          easing: Easing.out(Easing.ease),
+        }, () => {
+          // After fade out, scroll to new position
+          categoryScrollRef.current.scrollTo({ 
+            x: width * targetIndex, 
+            animated: true 
+          });
+          
+          // Fade in after scroll starts (smooth transition)
+          setTimeout(() => {
+            fadeOpacity.value = withTiming(1, {
+              duration: 250,
+              easing: Easing.out(Easing.ease),
+            });
+          }, 100);
+        });
+      } else {
+        // If same category, just scroll without fade
+        categoryScrollRef.current.scrollTo({ x: width * targetIndex, animated: true });
+        fadeOpacity.value = 1; // Ensure opacity is 1
+      }
+      
+      previousCategoryRef.current = selectedCategory;
     }
     // Reset flag after scrolling
     isSwipingRef.current = false;
-  }, [selectedCategory, width, pageIndex]);
+  }, [selectedCategory, width, pageIndex, fadeOpacity]);
 
   const filterByCategory = (catId) => (catId && catId !== 'all') 
     ? menuItems.filter((i) => i.category === catId || i.categoryId === catId) 
@@ -172,8 +205,16 @@ const MenuScreen = () => {
 
   const onSelectCategory = (catId) => {
     // When category is selected via button, setSelectedCategory will trigger useEffect to scroll
+    // The fade animation will be handled in the useEffect
     setSelectedCategory(catId);
   };
+  
+  // Animated style for smooth fade transitions
+  const animatedContentStyle = useAnimatedStyle(() => {
+    return {
+      opacity: fadeOpacity.value,
+    };
+  }, []);
 
   // Handle swipe gesture - update selected category when user swipes between pages
   const onMomentumEnd = (e) => {
@@ -529,55 +570,65 @@ const MenuScreen = () => {
             }
           }
 
+          const isActivePage = pageIndex === pageIdx;
+          
           return (
             <View key={page.id || 'all'} style={{ width }}>
-              {items.length === 0 ? (
-                <View style={[styles.empty, { padding: spacing.xxl }]}>
-                  <Icon 
-                    name="restaurant-outline" 
-                    library="ionicons" 
-                    size={64} 
-                    color={theme.colors.textTertiary} 
+              <Animated.View 
+                style={[
+                  { flex: 1 }, 
+                  // Only apply fade animation to active page, others are hidden
+                  isActivePage ? animatedContentStyle : { opacity: 0 }
+                ]}
+              >
+                {items.length === 0 ? (
+                  <View style={[styles.empty, { padding: spacing.xxl }]}>
+                    <Icon 
+                      name="restaurant-outline" 
+                      library="ionicons" 
+                      size={64} 
+                      color={theme.colors.textTertiary} 
+                    />
+                    <Text style={[
+                      styles.emptyText, 
+                      { 
+                        color: theme.colors.text,
+                        ...typography.h4,
+                        marginTop: spacing.md,
+                      }
+                    ]}>
+                      No items found
+                    </Text>
+                    <Text style={[
+                      styles.emptySubtext,
+                      {
+                        color: theme.colors.textSecondary,
+                        ...typography.caption,
+                        marginTop: spacing.sm,
+                      }
+                    ]}>
+                      {search ? 'Try a different search' : 'Check back later for new items'}
+                    </Text>
+                  </View>
+                ) : (
+                  <FlatList
+                    key={numColumns}
+                    data={items}
+                    keyExtractor={(item, index) => item?.id ? String(item.id) : `${(item?.name || 'item')}-${index}`}
+                    renderItem={({ item }) => <MenuItemCard item={item} />}
+                    numColumns={numColumns}
+                    contentContainerStyle={[styles.listContent, { padding: spacing.md, paddingBottom: spacing.xl }]}
+                    columnWrapperStyle={styles.row}
+                    showsVerticalScrollIndicator={false}
+                    removeClippedSubviews={true}
+                    maxToRenderPerBatch={10}
+                    updateCellsBatchingPeriod={50}
+                    initialNumToRender={10}
+                    windowSize={10}
+                    nestedScrollEnabled={true}
                   />
-                  <Text style={[
-                    styles.emptyText, 
-                    { 
-                      color: theme.colors.text,
-                      ...typography.h4,
-                      marginTop: spacing.md,
-                    }
-                  ]}>
-                    No items found
-                  </Text>
-                  <Text style={[
-                    styles.emptySubtext,
-                    {
-                      color: theme.colors.textSecondary,
-                      ...typography.caption,
-                      marginTop: spacing.sm,
-                    }
-                  ]}>
-                    {search ? 'Try a different search' : 'Check back later for new items'}
-                  </Text>
-                </View>
-              ) : (
-                <FlatList
-                  key={numColumns}
-                  data={items}
-                  keyExtractor={(item, index) => item?.id ? String(item.id) : `${(item?.name || 'item')}-${index}`}
-                  renderItem={({ item }) => <MenuItemCard item={item} />}
-                  numColumns={numColumns}
-                  contentContainerStyle={[styles.listContent, { padding: spacing.md, paddingBottom: spacing.xl }]}
-                  columnWrapperStyle={styles.row}
-                  showsVerticalScrollIndicator={false}
-                  removeClippedSubviews={true}
-                  maxToRenderPerBatch={10}
-                  updateCellsBatchingPeriod={50}
-                  initialNumToRender={10}
-                  windowSize={10}
-                  nestedScrollEnabled={true}
-                />
-              )}
+                )}
+              </Animated.View>
             </View>
           );
         })}
