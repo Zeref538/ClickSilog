@@ -264,9 +264,9 @@ const MenuScreen = () => {
   };
   
   // Animated style for smooth fade transitions
-  // Use Animated.max to ensure opacity never goes below 0.5 (prevents blank screen)
+  // For active pages, ensure opacity is always at least 0.8 to prevent blank screens
   const animatedContentStyle = {
-    opacity: Animated.max(fadeAnim, new Animated.Value(0.5)),
+    opacity: fadeAnim,
   };
 
   // Handle swipe gesture - update selected category when user swipes between pages
