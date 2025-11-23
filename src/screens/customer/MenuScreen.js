@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useContext } from 'react';
-import { View, FlatList, StyleSheet, Text, ActivityIndicator, ScrollView, useWindowDimensions, TouchableOpacity, BackHandler, TextInput, Platform } from 'react-native';
+import { View, FlatList, StyleSheet, Text, ActivityIndicator, ScrollView, useWindowDimensions, TouchableOpacity, BackHandler, TextInput, Platform, Animated } from 'react-native';
 import { useNavigation, CommonActions } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import { useRealTimeCollection } from '../../hooks/useRealTime';
 import { useCart } from '../../contexts/CartContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -55,8 +54,8 @@ const MenuScreen = () => {
   const numColumns = isLandscape ? 4 : 2;
   const cartCount = items.reduce((n, i) => n + (i.qty || 0), 0);
   
-  // Animation for smooth category transitions
-  const fadeOpacity = useSharedValue(1);
+  // Animation for smooth category transitions using React Native Animated API
+  const fadeAnim = useRef(new Animated.Value(1)).current;
   const previousCategoryRef = useRef(selectedCategory);
 
   // Navigate back to OrderMode (selection screen) without logging out
@@ -168,36 +167,40 @@ const MenuScreen = () => {
       
       // Only animate fade if category actually changed
       if (previousCategoryRef.current !== selectedCategory) {
-        // Fade out quickly
-        fadeOpacity.value = withTiming(0, {
-          duration: 100,
-          easing: Easing.out(Easing.ease),
-        }, () => {
+        // Fade out quickly, then scroll, then fade in
+        Animated.timing(fadeAnim, {
+          toValue: 0,
+          duration: 150,
+          useNativeDriver: true,
+        }).start(() => {
           // After fade out, scroll to new position
-          categoryScrollRef.current.scrollTo({ 
-            x: width * targetIndex, 
-            animated: true 
-          });
-          
-          // Fade in after scroll starts (smooth transition)
-          setTimeout(() => {
-            fadeOpacity.value = withTiming(1, {
-              duration: 250,
-              easing: Easing.out(Easing.ease),
+          if (categoryScrollRef.current) {
+            categoryScrollRef.current.scrollTo({ 
+              x: width * targetIndex, 
+              animated: true 
             });
-          }, 100);
+          }
+          
+          // Fade in after scroll
+          setTimeout(() => {
+            Animated.timing(fadeAnim, {
+              toValue: 1,
+              duration: 200,
+              useNativeDriver: true,
+            }).start();
+          }, 50);
         });
       } else {
         // If same category, just scroll without fade
         categoryScrollRef.current.scrollTo({ x: width * targetIndex, animated: true });
-        fadeOpacity.value = 1; // Ensure opacity is 1
+        fadeAnim.setValue(1); // Ensure opacity is 1
       }
       
       previousCategoryRef.current = selectedCategory;
     }
     // Reset flag after scrolling
     isSwipingRef.current = false;
-  }, [selectedCategory, width, pageIndex, fadeOpacity]);
+  }, [selectedCategory, width, pageIndex, fadeAnim]);
 
   const filterByCategory = (catId) => (catId && catId !== 'all') 
     ? menuItems.filter((i) => i.category === catId || i.categoryId === catId) 
@@ -210,11 +213,9 @@ const MenuScreen = () => {
   };
   
   // Animated style for smooth fade transitions
-  const animatedContentStyle = useAnimatedStyle(() => {
-    return {
-      opacity: fadeOpacity.value,
-    };
-  }, []);
+  const animatedContentStyle = {
+    opacity: fadeAnim,
+  };
 
   // Handle swipe gesture - update selected category when user swipes between pages
   const onMomentumEnd = (e) => {
@@ -577,7 +578,7 @@ const MenuScreen = () => {
               <Animated.View 
                 style={[
                   { flex: 1 }, 
-                  // Only apply fade animation to active page, others are hidden
+                  // Apply fade animation only to active page, others are hidden
                   isActivePage ? animatedContentStyle : { opacity: 0 }
                 ]}
               >
