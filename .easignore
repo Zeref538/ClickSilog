@@ -26,3 +26,9 @@ Thumbs.db
 # PowerShell scripts (not needed on Linux build server)
 *.ps1
 
+# Local build artifacts
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+
