@@ -14,12 +14,13 @@ config.watchFolders = [projectRoot];
 config.resolver = {
   ...config.resolver,
   blockList: [
-    // Ignore build directories that cause file watching errors
+    // Ignore native build directories (not the working directory)
+    /android\/build\/.*/,
+    /ios\/build\/.*/,
     /.*\/node_modules\/@react-native\/gradle-plugin\/.*\/build\/.*/,
     /.*\/\.gradle\/.*/,
-    /.*\/build\/.*/,
     /.*\/\.cxx\/.*/,
-    // Ignore corrupted or inaccessible paths
+    // Ignore corrupted or inaccessible paths (Windows-specific)
     /C:\\1\\/,
     /.*\\utils\\$/,
   ],
