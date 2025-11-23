@@ -3,12 +3,12 @@ const { getDefaultConfig } = require('expo/metro-config');
 const path = require('path');
 
 /** @type {import('expo/metro-config').MetroConfig} */
-// Use process.cwd() to avoid Windows path issues in EAS builds
-const config = getDefaultConfig(process.cwd());
+// Use __dirname for local development, process.cwd() for EAS builds
+const projectRoot = __dirname || process.cwd();
+const config = getDefaultConfig(projectRoot);
 
 // Exclude problematic directories from file watching
-// Use process.cwd() instead of __dirname to avoid Windows path issues in EAS builds
-config.watchFolders = [process.cwd()];
+config.watchFolders = [projectRoot];
 
 // Block list for directories Metro should ignore
 config.resolver = {
