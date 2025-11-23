@@ -643,12 +643,14 @@ const MenuScreen = () => {
           }
           
           return (
-            <View key={page.id || 'all'} style={{ width }}>
-              <Animated.View 
-                style={pageStyle}
+            <View key={page.id || 'all'} style={{ width, flex: 1 }}>
+              <View 
+                style={[
+                  { flex: 1 },
+                  // Use static opacity for active page to ensure visibility
+                  isActivePage ? { opacity: 1 } : { opacity: 0 }
+                ]}
                 pointerEvents={isActivePage ? 'auto' : 'none'}
-                // Force re-render when isActivePage changes to ensure content shows
-                key={`page-${page.id || 'all'}-${isActivePage ? 'active' : 'inactive'}`}
               >
                 {items.length === 0 ? (
                   <View style={[styles.empty, { padding: spacing.xxl }]}>
@@ -681,7 +683,7 @@ const MenuScreen = () => {
                   </View>
                 ) : (
                   <FlatList
-                    key={`${page.id || 'all'}-${numColumns}-${items.length}`}
+                    key={`${page.id || 'all'}-${numColumns}-${items.length}-${isActivePage}`}
                     data={items}
                     keyExtractor={(item, index) => item?.id ? String(item.id) : `${(item?.name || 'item')}-${index}`}
                     renderItem={({ item }) => <MenuItemCard item={item} />}
@@ -692,14 +694,16 @@ const MenuScreen = () => {
                     removeClippedSubviews={false}
                     maxToRenderPerBatch={10}
                     updateCellsBatchingPeriod={50}
-                    initialNumToRender={10}
+                    initialNumToRender={isActivePage ? 10 : 0}
                     windowSize={10}
                     nestedScrollEnabled={true}
                     // Force render when active
-                    extraData={isActivePage ? selectedCategory : null}
+                    extraData={isActivePage ? `${selectedCategory}-${items.length}` : null}
+                    // Ensure FlatList is visible
+                    style={{ flex: 1 }}
                   />
                 )}
-              </Animated.View>
+              </View>
             </View>
           );
         })}
