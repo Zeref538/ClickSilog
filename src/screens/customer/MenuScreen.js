@@ -56,7 +56,13 @@ const MenuScreen = () => {
   
   // Animation for smooth category transitions using React Native Animated API
   const fadeAnim = useRef(new Animated.Value(1)).current;
-  const previousCategoryRef = useRef(selectedCategory);
+  const previousCategoryRef = useRef(null); // Start with null to detect first change
+  const isInitialMount = useRef(true);
+  
+  // Ensure fadeAnim is always 1 on mount
+  useEffect(() => {
+    fadeAnim.setValue(1);
+  }, []);
 
   // Navigate back to OrderMode (selection screen) without logging out
   const goToOrderMode = () => {
@@ -162,6 +168,21 @@ const MenuScreen = () => {
 
   // Sync scroll position when selectedCategory changes (but not from swipe gestures)
   useEffect(() => {
+    // Skip animation on initial mount - just set up the view
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      fadeAnim.setValue(1); // Ensure opacity is 1 on initial mount
+      // Wait for next frame to ensure refs are ready
+      requestAnimationFrame(() => {
+        if (categoryScrollRef.current) {
+          const targetIndex = pageIndex;
+          categoryScrollRef.current.scrollTo({ x: width * targetIndex, animated: false });
+        }
+      });
+      previousCategoryRef.current = selectedCategory;
+      return;
+    }
+    
     if (categoryScrollRef.current && !isSwipingRef.current) {
       const targetIndex = pageIndex;
       
@@ -200,7 +221,7 @@ const MenuScreen = () => {
     }
     // Reset flag after scrolling
     isSwipingRef.current = false;
-  }, [selectedCategory, width, pageIndex, fadeAnim]);
+  }, [selectedCategory, width, pageIndex]);
 
   const filterByCategory = (catId) => (catId && catId !== 'all') 
     ? menuItems.filter((i) => i.category === catId || i.categoryId === catId) 
@@ -581,6 +602,7 @@ const MenuScreen = () => {
                   // Apply fade animation only to active page, others are hidden
                   isActivePage ? animatedContentStyle : { opacity: 0 }
                 ]}
+                pointerEvents={isActivePage ? 'auto' : 'none'}
               >
                 {items.length === 0 ? (
                   <View style={[styles.empty, { padding: spacing.xxl }]}>
