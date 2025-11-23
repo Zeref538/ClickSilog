@@ -188,34 +188,41 @@ const MenuScreen = () => {
       
       // Only animate fade if category actually changed
       if (previousCategoryRef.current !== selectedCategory) {
-        // Smooth fade out with better easing (not to 0 to prevent blank screen)
-        Animated.timing(fadeAnim, {
-          toValue: 0.4,
-          duration: 100,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }).start(() => {
-          // Scroll to new position
-          if (categoryScrollRef.current) {
-            categoryScrollRef.current.scrollTo({ 
-              x: width * targetIndex, 
-              animated: true 
-            });
-          }
-          
-          // Fade in smoothly with better easing - start immediately after scroll begins
-          Animated.timing(fadeAnim, {
-            toValue: 1,
-            duration: 280,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
-          }).start();
-          
-          // Safety fallback: ensure opacity is restored after animation completes
-          setTimeout(() => {
-            fadeAnim.setValue(1);
-          }, 400);
-        });
+        // Scroll immediately first to show content right away
+        if (categoryScrollRef.current) {
+          categoryScrollRef.current.scrollTo({ 
+            x: width * targetIndex, 
+            animated: true 
+          });
+        }
+        
+        // Ensure opacity is 1 so content is visible during scroll
+        fadeAnim.setValue(1);
+        
+        // Then do a very subtle fade animation for smoothness (only if not first click from null)
+        // Skip animation on first category selection to ensure immediate visibility
+        if (previousCategoryRef.current !== null) {
+          // Subtle fade animation that doesn't hide content
+          Animated.sequence([
+            Animated.timing(fadeAnim, {
+              toValue: 0.85,
+              duration: 60,
+              easing: Easing.out(Easing.cubic),
+              useNativeDriver: true,
+            }),
+            Animated.timing(fadeAnim, {
+              toValue: 1,
+              duration: 180,
+              easing: Easing.out(Easing.cubic),
+              useNativeDriver: true,
+            }),
+          ]).start();
+        }
+        
+        // Safety fallback: ensure opacity is restored
+        setTimeout(() => {
+          fadeAnim.setValue(1);
+        }, 300);
       } else {
         // If same category, just scroll without fade
         categoryScrollRef.current.scrollTo({ x: width * targetIndex, animated: true });
