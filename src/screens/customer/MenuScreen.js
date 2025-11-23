@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, useContext } from 'react';
-import { View, FlatList, StyleSheet, Text, ActivityIndicator, ScrollView, useWindowDimensions, TouchableOpacity, BackHandler, TextInput, Platform, Animated } from 'react-native';
+import { View, FlatList, StyleSheet, Text, ActivityIndicator, ScrollView, useWindowDimensions, TouchableOpacity, BackHandler, TextInput, Platform, Animated, Easing } from 'react-native';
 import { useNavigation, CommonActions } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRealTimeCollection } from '../../hooks/useRealTime';
@@ -188,13 +188,14 @@ const MenuScreen = () => {
       
       // Only animate fade if category actually changed
       if (previousCategoryRef.current !== selectedCategory) {
-        // Fade out quickly, then scroll, then fade in
+        // Smooth fade out with better easing (not to 0 to prevent blank screen)
         Animated.timing(fadeAnim, {
-          toValue: 0,
-          duration: 150,
+          toValue: 0.4,
+          duration: 100,
+          easing: Easing.out(Easing.cubic),
           useNativeDriver: true,
         }).start(() => {
-          // After fade out, scroll to new position
+          // Scroll to new position
           if (categoryScrollRef.current) {
             categoryScrollRef.current.scrollTo({ 
               x: width * targetIndex, 
@@ -202,14 +203,18 @@ const MenuScreen = () => {
             });
           }
           
-          // Fade in after scroll
+          // Fade in smoothly with better easing - start immediately after scroll begins
+          Animated.timing(fadeAnim, {
+            toValue: 1,
+            duration: 280,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }).start();
+          
+          // Safety fallback: ensure opacity is restored after animation completes
           setTimeout(() => {
-            Animated.timing(fadeAnim, {
-              toValue: 1,
-              duration: 200,
-              useNativeDriver: true,
-            }).start();
-          }, 50);
+            fadeAnim.setValue(1);
+          }, 400);
         });
       } else {
         // If same category, just scroll without fade
@@ -228,6 +233,9 @@ const MenuScreen = () => {
     : menuItems;
 
   const onSelectCategory = (catId) => {
+    // Prevent rapid clicking that could cause blank screens
+    if (catId === selectedCategory) return;
+    
     // When category is selected via button, setSelectedCategory will trigger useEffect to scroll
     // The fade animation will be handled in the useEffect
     setSelectedCategory(catId);
