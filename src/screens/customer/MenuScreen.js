@@ -183,60 +183,64 @@ const MenuScreen = () => {
       return;
     }
     
-    if (categoryScrollRef.current && !isSwipingRef.current) {
-      const targetIndex = pageIndex;
-      const categoryChanged = previousCategoryRef.current !== selectedCategory;
-      
-      // Debug logging
-      if (__DEV__) {
-        console.log(`[MenuScreen] useEffect triggered - selectedCategory: ${selectedCategory}, previous: ${previousCategoryRef.current}, categoryChanged: ${categoryChanged}, targetIndex: ${targetIndex}, pageIndex: ${pageIndex}`);
-      }
-      
-      // ALWAYS scroll when category changes (don't skip if categoryChanged is false due to timing)
-      // The scroll ensures the correct page is visible
-      if (categoryScrollRef.current) {
-        const scrollX = width * targetIndex;
-        if (__DEV__) {
-          console.log(`[MenuScreen] Scrolling to: ${scrollX} (width: ${width}, targetIndex: ${targetIndex})`);
-        }
-        
-        // CRITICAL: Set opacity to 1 FIRST to ensure content is visible
-        fadeAnim.setValue(1);
-        
-        categoryScrollRef.current.scrollTo({ 
-          x: scrollX, 
-          animated: true 
-        });
-      }
-      
-      // Only animate fade if category actually changed (for smooth transitions)
-      if (categoryChanged && previousCategoryRef.current !== null) {
-        // Very subtle fade animation that doesn't hide content
-        // Start from 1, briefly fade to 0.9, then back to 1
-        Animated.sequence([
-          Animated.timing(fadeAnim, {
-            toValue: 0.9,
-            duration: 50,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
-          }),
-          Animated.timing(fadeAnim, {
-            toValue: 1,
-            duration: 150,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
-          }),
-        ]).start();
-      }
-      
-      // Safety fallback: ensure opacity is always 1 after a short delay
-      setTimeout(() => {
-        fadeAnim.setValue(1);
-      }, 250);
-      
-      // Update previous category AFTER all operations
-      previousCategoryRef.current = selectedCategory;
+    // Only proceed if we have the scroll ref and it's not a swipe gesture
+    if (!categoryScrollRef.current || isSwipingRef.current) {
+      isSwipingRef.current = false;
+      return;
     }
+    
+    const targetIndex = pageIndex;
+    const categoryChanged = previousCategoryRef.current !== selectedCategory;
+    
+    // Debug logging
+    if (__DEV__) {
+      console.log(`[MenuScreen] useEffect triggered - selectedCategory: ${selectedCategory}, previous: ${previousCategoryRef.current}, categoryChanged: ${categoryChanged}, targetIndex: ${targetIndex}, pageIndex: ${pageIndex}`);
+    }
+    
+    // CRITICAL: Always set opacity to 1 FIRST to ensure content is visible
+    fadeAnim.setValue(1);
+    
+    // ALWAYS scroll to the correct position when selectedCategory or pageIndex changes
+    // This ensures content is always visible, regardless of timing issues
+    const scrollX = width * targetIndex;
+    if (__DEV__) {
+      console.log(`[MenuScreen] Scrolling to: ${scrollX} (width: ${width}, targetIndex: ${targetIndex})`);
+    }
+    
+    categoryScrollRef.current.scrollTo({ 
+      x: scrollX, 
+      animated: true 
+    });
+    
+    // Only animate fade if category actually changed (for smooth transitions)
+    // Skip fade on first selection (when previous is null)
+    if (categoryChanged && previousCategoryRef.current !== null) {
+      // Very subtle fade animation that doesn't hide content
+      // Start from 1, briefly fade to 0.9, then back to 1
+      Animated.sequence([
+        Animated.timing(fadeAnim, {
+          toValue: 0.9,
+          duration: 50,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 150,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+    
+    // Safety fallback: ensure opacity is always 1 after a short delay
+    setTimeout(() => {
+      fadeAnim.setValue(1);
+    }, 250);
+    
+    // Update previous category AFTER all operations
+    previousCategoryRef.current = selectedCategory;
+    
     // Reset flag after scrolling
     isSwipingRef.current = false;
   }, [selectedCategory, width, pageIndex]);
