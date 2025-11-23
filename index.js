@@ -4,8 +4,14 @@ import App from './App';
 import { setupGlobalErrorHandler } from './src/utils/errorHandler';
 import 'react-native-get-random-values';
 
-// Enable LogBox to see all errors
-LogBox.ignoreAllLogs(false);
+// Configure LogBox - show errors in dev, hide in production
+if (__DEV__) {
+  // In development, show all logs for debugging
+  LogBox.ignoreAllLogs(false);
+} else {
+  // In production, ignore all logs for better performance
+  LogBox.ignoreAllLogs(true);
+}
 
 // Setup global error handler with safe fallbacks
 setupGlobalErrorHandler();

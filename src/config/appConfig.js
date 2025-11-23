@@ -2,7 +2,8 @@
 // Access via process.env.EXPO_PUBLIC_*
 // In production, all values MUST come from environment variables
 
-// Helper to get required env var or throw error
+// Helper to get required env var with safe fallback
+// In production, if env vars are missing, we'll use defaults or enable mock mode
 const getRequiredEnv = (key, fallback = null) => {
   const value = process.env[key];
   if (!value && !fallback) {
@@ -11,7 +12,9 @@ const getRequiredEnv = (key, fallback = null) => {
       // In development, allow fallback for easier setup
       return fallback;
     }
-    throw new Error(`Missing required environment variable: ${key}. Please set it in your .env file.`);
+    // In production, log error but don't throw - allow app to use fallbacks or mock mode
+    console.error(`❌ Missing required environment variable: ${key}. App may not function correctly.`);
+    return fallback || null;
   }
   return value || fallback;
 };
@@ -19,18 +22,36 @@ const getRequiredEnv = (key, fallback = null) => {
 export const appConfig = {
   // Set to 'true' to disable Firebase and use mocks, 'false' to enable Firebase
   // Defaults to false (Firebase enabled) if env var not set
-  USE_MOCKS: process.env.EXPO_PUBLIC_USE_MOCKS === 'true',
+  // If Firebase config is missing in production, automatically enable mock mode
+  USE_MOCKS: (() => {
+    const useMocksEnv = process.env.EXPO_PUBLIC_USE_MOCKS === 'true';
+    // If explicitly set to use mocks, honor that
+    if (useMocksEnv) return true;
+    
+    // In production, check if Firebase config exists
+    // If not, enable mock mode to prevent crashes
+    const hasFirebaseConfig = process.env.EXPO_PUBLIC_FIREBASE_API_KEY && 
+                               process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID;
+    
+    if (!__DEV__ && !hasFirebaseConfig) {
+      console.error('⚠️ Firebase config missing in production. Enabling mock mode.');
+      return true;
+    }
+    
+    return false;
+  })(),
   
   firebase: {
-    // In production, these MUST be set via environment variables
-    // Fallback values are only for development convenience
-    apiKey: getRequiredEnv('EXPO_PUBLIC_FIREBASE_API_KEY', __DEV__ ? 'AIzaSyDocFfiBivKUeUYuoUF5an6TcUO7nWgebU' : null),
-    authDomain: getRequiredEnv('EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN', __DEV__ ? 'clicksilog-9a095.firebaseapp.com' : null),
-    projectId: getRequiredEnv('EXPO_PUBLIC_FIREBASE_PROJECT_ID', __DEV__ ? 'clicksilog-9a095' : null),
-    storageBucket: getRequiredEnv('EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET', __DEV__ ? 'clicksilog-9a095.firebasestorage.app' : null),
-    messagingSenderId: getRequiredEnv('EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID', __DEV__ ? '124998545103' : null),
-    appId: getRequiredEnv('EXPO_PUBLIC_FIREBASE_APP_ID', __DEV__ ? '1:124998545103:web:7ed9728dea16aff1a611ba' : null),
-    measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID || (__DEV__ ? 'G-TDKRT5Y79G' : null), // Optional: for analytics
+    // In production, these SHOULD be set via environment variables
+    // Fallback values are for development convenience
+    // If missing in production, app will use mock mode (see USE_MOCKS above)
+    apiKey: getRequiredEnv('EXPO_PUBLIC_FIREBASE_API_KEY', __DEV__ ? 'AIzaSyDocFfiBivKUeUYuoUF5an6TcUO7nWgebU' : ''),
+    authDomain: getRequiredEnv('EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN', __DEV__ ? 'clicksilog-9a095.firebaseapp.com' : ''),
+    projectId: getRequiredEnv('EXPO_PUBLIC_FIREBASE_PROJECT_ID', __DEV__ ? 'clicksilog-9a095' : ''),
+    storageBucket: getRequiredEnv('EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET', __DEV__ ? 'clicksilog-9a095.firebasestorage.app' : ''),
+    messagingSenderId: getRequiredEnv('EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID', __DEV__ ? '124998545103' : ''),
+    appId: getRequiredEnv('EXPO_PUBLIC_FIREBASE_APP_ID', __DEV__ ? '1:124998545103:web:7ed9728dea16aff1a611ba' : ''),
+    measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID || (__DEV__ ? 'G-TDKRT5Y79G' : ''), // Optional: for analytics
     region: process.env.EXPO_PUBLIC_FIREBASE_REGION || 'us-central1' // Cloud Functions region
   },
   
