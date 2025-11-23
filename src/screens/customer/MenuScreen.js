@@ -631,11 +631,16 @@ const MenuScreen = () => {
           }
           
           // For active page, always ensure it's visible
-          // Use animated style for smooth transitions, but ensure it's always visible
-          // If it's the active page, use animated style; otherwise hide completely
+          // Use static opacity 1 for active page to ensure content is always visible
+          // Only use animated style during transitions (handled separately)
           const pageStyle = isActivePage 
-            ? [{ flex: 1 }, animatedContentStyle] 
+            ? [{ flex: 1 }, { opacity: 1 }]  // Always fully visible for active page
             : [{ flex: 1 }, { opacity: 0 }];
+          
+          // Debug: Log if active page has items but might not be visible
+          if (__DEV__ && isActivePage && items.length > 0) {
+            console.log(`[MenuScreen] Active page has ${items.length} items, should be visible`);
+          }
           
           return (
             <View key={page.id || 'all'} style={{ width }}>
