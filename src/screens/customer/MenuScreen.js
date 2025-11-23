@@ -188,13 +188,22 @@ const MenuScreen = () => {
       
       // Only animate fade if category actually changed
       if (previousCategoryRef.current !== selectedCategory) {
+        // Debug logging
+        if (__DEV__) {
+          console.log(`[MenuScreen] Category changed: ${previousCategoryRef.current} -> ${selectedCategory}, targetIndex: ${targetIndex}, pageIndex: ${pageIndex}`);
+        }
+        
         // CRITICAL: Set opacity to 1 FIRST to ensure content is visible
         fadeAnim.setValue(1);
         
         // Scroll immediately to show content right away
         if (categoryScrollRef.current) {
+          const scrollX = width * targetIndex;
+          if (__DEV__) {
+            console.log(`[MenuScreen] Scrolling to: ${scrollX} (width: ${width}, targetIndex: ${targetIndex})`);
+          }
           categoryScrollRef.current.scrollTo({ 
-            x: width * targetIndex, 
+            x: scrollX, 
             animated: true 
           });
         }
@@ -243,6 +252,11 @@ const MenuScreen = () => {
   const onSelectCategory = (catId) => {
     // Prevent rapid clicking that could cause blank screens
     if (catId === selectedCategory) return;
+    
+    // Debug logging
+    if (__DEV__) {
+      console.log(`[MenuScreen] Category selected: ${catId}, previous: ${selectedCategory}`);
+    }
     
     // When category is selected via button, setSelectedCategory will trigger useEffect to scroll
     // The fade animation will be handled in the useEffect
@@ -609,6 +623,11 @@ const MenuScreen = () => {
           }
 
           const isActivePage = pageIndex === pageIdx;
+          
+          // Debug logging (only in dev mode)
+          if (__DEV__ && isActivePage) {
+            console.log(`[MenuScreen] Rendering active page: ${page.name || 'All'}, pageIdx: ${pageIdx}, pageIndex: ${pageIndex}, items: ${items.length}`);
+          }
           
           // For active page, always ensure it's visible (opacity 1) even during animations
           // Use animated style only if it's the active page, otherwise hide
