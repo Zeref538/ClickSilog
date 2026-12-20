@@ -1,5 +1,7 @@
 # Click Silog
 
+Case study: [docs/case-study.html](docs/case-study.html)
+
 A comprehensive React Native (Expo) restaurant management system with Customer, Kitchen, Cashier, and Admin modules.
 
 ## Quick Start
