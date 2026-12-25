@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClickSilog: Self-Ordering and Kitchen Display</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0c12'/%3E%3Crect width='63' height='63' x='0.5' y='0.5' rx='13.5' fill='none' stroke='%238b5cf6' stroke-opacity='0.45'/%3E%3Ctext x='30' y='45' font-family='ui-monospace, Consolas, monospace' font-size='38' font-weight='700' text-anchor='middle' fill='%23e6edf3'%3Ez%3C/text%3E%3Ccircle cx='47' cy='42' r='4.5' fill='%238b5cf6'/%3E%3C/svg%3E">
-<meta name="description" content="Case study: a React Native and Firestore restaurant app where customers order on a phone and the kitchen sees paid orders live. What was built, how it works, what is tested and what is still open.">
+<meta name="description" content="Case study: a React Native and Firestore restaurant app. Customers order on a phone, the kitchen sees paid orders live. What is tested and still open.">
+<link rel="canonical" href="https://zeref538.github.io/ClickSilog/case-study.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://zeref538.github.io/ClickSilog/case-study.html">
+<meta property="og:title" content="ClickSilog: Self-Ordering and Kitchen Display">
+<meta property="og:description" content="Case study: a React Native and Firestore restaurant app. Customers order on a phone, the kitchen sees paid orders live. What is tested and still open.">
+<meta property="og:image" content="https://zeref538.github.io/ClickSilog/img/kds.jpg">
+<meta property="og:image:width" content="562">
+<meta property="og:image:height" content="1280">
+<meta property="og:image:alt" content="Kitchen display screen with order cards">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"ClickSilog: Self-Ordering and Kitchen Display","description":"Case study: a React Native and Firestore restaurant app. Customers order on a phone, the kitchen sees paid orders live. What is tested and still open.","url":"https://zeref538.github.io/ClickSilog/case-study.html","image":"https://zeref538.github.io/ClickSilog/img/kds.jpg","inLanguage":"en","author":{"@type":"Person","name":"John Andrei Martinez","url":"https://johnandrei.vercel.app/"}}</script>
 <style>
   /* Self-hosted (SIL OFL, fonts/OFL.txt): no request to Google Fonts. */
   @font-face { font-family: "Schibsted Grotesk"; font-weight: 400; font-display: swap;
@@ -691,9 +702,9 @@
       <p class="caps">What this project shows</p>
       <p class="display">Order at the table. <span class="it">Cook from one live list.</span></p>
       <div class="shots">
-        <a href="img/kds.jpg"><img src="img/kds.jpg" alt="Kitchen display screen" loading="eager"></a>
-        <a href="img/discounts.jpg"><img src="img/discounts.jpg" alt="Discount manager screen" loading="eager"></a>
-        <a href="img/admin.jpg"><img src="img/admin.jpg" alt="Admin home screen" loading="eager"></a>
+        <a href="img/kds.jpg"><img src="img/kds.jpg" width="562" height="1280" alt="Kitchen display screen" loading="eager"></a>
+        <a href="img/discounts.jpg"><img src="img/discounts.jpg" width="562" height="1280" alt="Discount manager screen" loading="eager"></a>
+        <a href="img/admin.jpg"><img src="img/admin.jpg" width="562" height="1280" alt="Admin home screen" loading="eager"></a>
       </div>
       <ol class="steps">
         <li><span class="it">01</span><b>Order</b>The customer picks food by table number or name.</li>
@@ -775,7 +786,7 @@
 <p data-mode="expert">Expo SDK 54 / React Native, React Navigation (one stack per role), Firestore for data and live queries, Firebase Cloud Functions v2 for payment and housekeeping, PayMongo for GCash. Context providers handle auth, cart, theme and keyboard avoidance.</p>
 
 <figure class="doc-fig">
-  <a href="img/code.png" class="fig-open"><img src="img/code.png" alt="Bar chart of JavaScript lines per folder under src: screens 19,264, components 11,940, services 3,422, utils 2,296, contexts 1,352, navigation 561, hooks 471, config 435, theme 202" loading="lazy"></a>
+  <a href="img/code.png" class="fig-open"><img src="img/code.png" width="1450" height="735" alt="Bar chart of JavaScript lines per folder under src: screens 19,264, components 11,940, services 3,422, utils 2,296, contexts 1,352, navigation 561, hooks 471, config 435, theme 202" loading="lazy"></a>
   <figcaption>Lines counted by <code>docs/make_figures.py</code> from the committed source. Tests excluded.</figcaption>
 </figure>
 <h3 data-mode="plain">Things it does to keep working</h3>
@@ -789,7 +800,7 @@
 <li data-mode="expert"><b>Scheduled functions.</b> <code>autoCancelExpiredPayments</code> runs every 5 minutes and marks expired payment sources and their orders. <code>cleanupOldOrders</code> runs daily at 02:00 UTC and deletes up to 100 completed orders older than 30 days.</li>
 </ul>
 <figure class="doc-fig">
-  <a href="img/counts.png" class="fig-open"><img src="img/counts.png" alt="Table of counts: 6 customer screens, 1 kitchen, 3 cashier, 10 admin, 4 shared, 11 service modules, 8 cloud functions, 6 test files, 36 test cases, 16 docs files" loading="lazy"></a>
+  <a href="img/counts.png" class="fig-open"><img src="img/counts.png" width="1308" height="623" alt="Table of counts: 6 customer screens, 1 kitchen, 3 cashier, 10 admin, 4 shared, 11 service modules, 8 cloud functions, 6 test files, 36 test cases, 16 docs files" loading="lazy"></a>
   <figcaption>Every number here is counted from the repo, and the right column says where.</figcaption>
 </figure>
 
@@ -811,9 +822,9 @@
 <p data-mode="expert">Screenshots from the Android build: kitchen display (light), discount manager and admin menu (dark theme).</p>
 
 <div class="shot-row">
-<figure><a href="img/kds.jpg" class="fig-open"><img src="img/kds.jpg" alt="Kitchen display with Pending, Preparing and All tabs and an order card for table 5" loading="lazy"></a><figcaption>Kitchen display. The orders shown are old sample data.</figcaption></figure>
-<figure><a href="img/discounts.jpg" class="fig-open"><img src="img/discounts.jpg" alt="Admin discount manager listing PWD 15 percent, STUDENT 5 percent and DEV codes with enable, edit and delete buttons" loading="lazy"></a><figcaption>Discount codes, each with a minimum order and an on/off switch.</figcaption></figure>
-<figure><a href="img/admin.jpg" class="fig-open"><img src="img/admin.jpg" alt="Admin home listing discount management, user management, sales report, data samples, payment settings and PIN lock settings" loading="lazy"></a><figcaption>Admin home, dark theme.</figcaption></figure>
+<figure><a href="img/kds.jpg" class="fig-open"><img src="img/kds.jpg" width="562" height="1280" alt="Kitchen display with Pending, Preparing and All tabs and an order card for table 5" loading="lazy"></a><figcaption>Kitchen display. The orders shown are old sample data.</figcaption></figure>
+<figure><a href="img/discounts.jpg" class="fig-open"><img src="img/discounts.jpg" width="562" height="1280" alt="Admin discount manager listing PWD 15 percent, STUDENT 5 percent and DEV codes with enable, edit and delete buttons" loading="lazy"></a><figcaption>Discount codes, each with a minimum order and an on/off switch.</figcaption></figure>
+<figure><a href="img/admin.jpg" class="fig-open"><img src="img/admin.jpg" width="562" height="1280" alt="Admin home listing discount management, user management, sales report, data samples, payment settings and PIN lock settings" loading="lazy"></a><figcaption>Admin home, dark theme.</figcaption></figure>
 </div>
 <p data-mode="plain" class="small muted">There is no live demo. The app needs its own Firebase project and PayMongo account, so it runs from the source or an Android build.</p>
 <p data-mode="expert" class="small muted">No hosted demo: running it needs a Firebase project and, for GCash, PayMongo keys (<code>EXPO_PUBLIC_*</code> environment variables). Without them the app falls back to mock data.</p>
